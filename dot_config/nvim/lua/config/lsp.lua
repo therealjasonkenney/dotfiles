@@ -1,14 +1,20 @@
----Lets the lsp know about cmp's capabilities.
----@param client vim.lsp.Client
-local function add_cmp_capabilities(client)
-  local client_capabilities = client.capabilities
-  local cmp_capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-  client.capabilities =
-      vim.tbl_deep_extend("force", client_capabilities, cmp_capabilities)
-end
+vim.o.autocomplete = true
+vim.opt.completeopt = { "menu", "menuone", "noselect", "popup"}
 
 local augroup = vim.api.nvim_create_augroup("user.lsp", { clear = true })
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  desc = "Setup Autocompletion",
+  group = augroup,
+
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client and client:supports_method("textDocument/completion") then
+      vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+    end
+  end,
+})
 
 vim.api.nvim_create_autocmd("LspAttach", {
   desc = "Setup Codelens",
@@ -58,11 +64,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
       })
     end
   end,
-})
-
-vim.lsp.config("*", {
-  capabilities = vim.lsp.protocol.make_client_capabilities(),
-  on_init = add_cmp_capabilities,
 })
 
 local dir = vim.fn.stdpath("config") .. "/lsp"

@@ -41,7 +41,7 @@ vim.api.nvim_create_autocmd("FileType", {
       -- start treesitter
       vim.treesitter.start()
       -- Use treesitter for code folding.
-      vim.wo.foldexpr = "v:lua:vim.treesitter.foldexpr()"
+      vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
       vim.wo.foldmethod = "expr"
 
       -- disable vim's smartindent and use treesitter's instead.
